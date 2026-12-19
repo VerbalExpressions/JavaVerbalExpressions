@@ -19,6 +19,7 @@ public class VerbalExpression {
         private StringBuilder source = new StringBuilder();
         private StringBuilder suffixes = new StringBuilder();
         private int modifiers = Pattern.MULTILINE;
+        private int explicitModifiers;
 
         private static final Map<Character, Integer> SYMBOL_MAP = new HashMap<Character, Integer>() {{
             put('d', Pattern.UNIX_LINES);
@@ -164,6 +165,99 @@ public class VerbalExpression {
          */
         public Builder find(final String value) {
             return this.then(value);
+        }
+
+        // An assertion inherits the enclosing flags unless its builder explicitly
+        // enables or disables them. Keep those overrides inside a non-capturing group.
+        private String scopedPattern() {
+            StringBuilder enabled = new StringBuilder();
+            StringBuilder disabled = new StringBuilder();
+            for (char symbol : "idmsuxU".toCharArray()) {
+                int flag = SYMBOL_MAP.get(symbol);
+                if ((explicitModifiers & flag) != 0) {
+                    if ((modifiers & flag) != 0) {
+                        enabled.append(symbol);
+                    } else {
+                        disabled.append(symbol);
+                    }
+                }
+            }
+            if (disabled.length() > 0) {
+                enabled.append('-').append(disabled);
+            }
+            return "(?" + enabled + ":" + prefixes + source + suffixes + ")";
+        }
+
+        /**
+         * Assert that the current position is followed by the literal text.
+         * @param value text to check without consuming it
+         * @return this builder
+         */
+        public Builder lookAhead(final String value) {
+            return add("(?=" + sanitize(value) + ")");
+        }
+
+        /**
+         * Assert that the current position is followed by the given expression.
+         * @param regex expression to check without consuming it
+         * @return this builder
+         */
+        public Builder lookAhead(final Builder regex) {
+            return add("(?=").add(regex.scopedPattern()).add(")");
+        }
+
+        /**
+         * Assert that the current position is not followed by the literal text.
+         * @param value text to check without consuming it
+         * @return this builder
+         */
+        public Builder negativeLookAhead(final String value) {
+            return add("(?!" + sanitize(value) + ")");
+        }
+
+        /**
+         * Assert that the current position is not followed by the given expression.
+         * @param regex expression to check without consuming it
+         * @return this builder
+         */
+        public Builder negativeLookAhead(final Builder regex) {
+            return add("(?!").add(regex.scopedPattern()).add(")");
+        }
+
+        /**
+         * Assert that the current position is preceded by the literal text.
+         * @param value text to check without consuming it
+         * @return this builder
+         */
+        public Builder lookBehind(final String value) {
+            return add("(?<=" + sanitize(value) + ")");
+        }
+
+        /**
+         * Assert that the current position is preceded by the given expression.
+         * @param regex expression to check without consuming it
+         * @return this builder
+         */
+        public Builder lookBehind(final Builder regex) {
+            return add("(?<=").add(regex.scopedPattern()).add(")");
+        }
+
+        /**
+         * Assert that the current position is not preceded by the literal text.
+         * @param value text to check without consuming it
+         * @return this builder
+         */
+        public Builder negativeLookBehind(final String value) {
+            return add("(?<!" + sanitize(value) + ")");
+        }
+
+        /**
+         * Assert that the current position is not preceded by the given expression.
+         * @param regex expression to check without consuming it
+         * @return this builder
+         */
+        public Builder negativeLookBehind(final Builder regex) {
+            return add("(?<!").add(regex.scopedPattern()).add(")");
         }
 
         /**
@@ -400,6 +494,7 @@ public class VerbalExpression {
         public Builder addModifier(final char pModifier) {
             if (SYMBOL_MAP.containsKey(pModifier)) {
                 modifiers |= SYMBOL_MAP.get(pModifier);
+                explicitModifiers |= SYMBOL_MAP.get(pModifier);
             }
 
             return this;
@@ -408,6 +503,7 @@ public class VerbalExpression {
         public Builder removeModifier(final char pModifier) {
             if (SYMBOL_MAP.containsKey(pModifier)) {
                 modifiers &= ~SYMBOL_MAP.get(pModifier);
+                explicitModifiers |= SYMBOL_MAP.get(pModifier);
             }
 
             return this;
@@ -834,6 +930,7 @@ public class VerbalExpression {
         builder.source.append(pBuilder.source);
         builder.suffixes.append(pBuilder.suffixes);
         builder.modifiers = pBuilder.modifiers;
+        builder.explicitModifiers = pBuilder.explicitModifiers;
 
         return builder;
     }

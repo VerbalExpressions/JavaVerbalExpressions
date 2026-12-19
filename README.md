@@ -92,6 +92,23 @@ regex.getText(text)     // returns "abcd"
 regex.getText(text, 1)  // returns "b"
 ``` 
 
+### Lookarounds
+
+Use `lookBehind` and `lookAhead` to check the text around a match without
+including it in the result. Strings are matched literally. Pass a builder
+to check a pattern instead. A nested builder inherits the outer modifiers.
+Explicit changes such as `withAnyCase()` or `withAnyCase(false)` apply only
+inside that assertion.
+
+```java
+VerbalExpression amount = regex().lookBehind("$").digit().oneOrMore()
+        .lookAhead(".").build();
+amount.getText("cost $42.00"); // "42"
+```
+
+Use `negativeLookBehind` and `negativeLookAhead` to exclude a preceding or
+following match. Java's `Pattern` restrictions on lookbehind apply.
+
 ## More complex examples 
 * [Parse long strings example](https://github.com/VerbalExpressions/JavaVerbalExpressions/wiki/Parse-long-strings-example)
 
