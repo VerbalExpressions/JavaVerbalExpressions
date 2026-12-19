@@ -96,7 +96,9 @@ regex.getText(text, 1)  // returns "b"
 
 Use `lookBehind` and `lookAhead` to check the text around a match without
 including it in the result. Strings are matched literally. Pass a builder
-to check a pattern instead.
+to check a pattern instead. A nested builder inherits the outer modifiers.
+Explicit changes such as `withAnyCase()` or `withAnyCase(false)` apply only
+inside that assertion.
 
 ```java
 VerbalExpression amount = regex().lookBehind("$").digit().oneOrMore()

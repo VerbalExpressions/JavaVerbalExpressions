@@ -44,4 +44,34 @@ public class LookaroundTest {
         assertFalse(expression.test("1xb"));
         assertFalse(expression.test("ax2"));
     }
+
+    @Test
+    public void lookaroundModifiersStayLocal() {
+        VerbalExpression.Builder suffix = regex().find("B").withAnyCase();
+        VerbalExpression expression = regex().find("a").lookAhead(regex(suffix)).build();
+
+        assertTrue(expression.test("ab"));
+        assertFalse(expression.test("Ab"));
+        assertFalse(regex().find("a").negativeLookAhead(suffix).build().test("ab"));
+    }
+
+    @Test
+    public void nestedBuildersCanOverrideOrInheritOuterModifiers() {
+        VerbalExpression.Builder exact = regex().find("A").withAnyCase(false);
+        VerbalExpression expression = regex().lookBehind(exact).find("B").withAnyCase().build();
+
+        assertTrue(expression.test("Ab"));
+        assertFalse(expression.test("ab"));
+        assertTrue(regex().find("a").lookAhead(regex().find("B")).withAnyCase().build().test("ab"));
+        assertFalse(regex().negativeLookBehind(regex().find("A").withAnyCase()).find("b").build().test("ab"));
+    }
+
+    @Test
+    public void nestedBuildersCanDisableMultilineMatching() {
+        VerbalExpression expression = regex().lookAhead(regex().startOfLine().find("x")
+                .searchOneLine(true)).find("x").build();
+
+        assertTrue(expression.test("x"));
+        assertFalse(expression.test("a\nx"));
+    }
 }
