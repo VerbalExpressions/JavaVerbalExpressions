@@ -167,6 +167,78 @@ public class VerbalExpression {
         }
 
         /**
+         * Assert that the current position is followed by the literal text.
+         * @param value text to check without consuming it
+         * @return this builder
+         */
+        public Builder lookAhead(final String value) {
+            return add("(?=" + sanitize(value) + ")");
+        }
+
+        /**
+         * Assert that the current position is followed by the given expression.
+         * @param regex expression to check without consuming it
+         * @return this builder
+         */
+        public Builder lookAhead(final Builder regex) {
+            return add("(?=").add(regex).add(")");
+        }
+
+        /**
+         * Assert that the current position is not followed by the literal text.
+         * @param value text to check without consuming it
+         * @return this builder
+         */
+        public Builder negativeLookAhead(final String value) {
+            return add("(?!" + sanitize(value) + ")");
+        }
+
+        /**
+         * Assert that the current position is not followed by the given expression.
+         * @param regex expression to check without consuming it
+         * @return this builder
+         */
+        public Builder negativeLookAhead(final Builder regex) {
+            return add("(?!").add(regex).add(")");
+        }
+
+        /**
+         * Assert that the current position is preceded by the literal text.
+         * @param value text to check without consuming it
+         * @return this builder
+         */
+        public Builder lookBehind(final String value) {
+            return add("(?<=" + sanitize(value) + ")");
+        }
+
+        /**
+         * Assert that the current position is preceded by the given expression.
+         * @param regex expression to check without consuming it
+         * @return this builder
+         */
+        public Builder lookBehind(final Builder regex) {
+            return add("(?<=").add(regex).add(")");
+        }
+
+        /**
+         * Assert that the current position is not preceded by the literal text.
+         * @param value text to check without consuming it
+         * @return this builder
+         */
+        public Builder negativeLookBehind(final String value) {
+            return add("(?<!" + sanitize(value) + ")");
+        }
+
+        /**
+         * Assert that the current position is not preceded by the given expression.
+         * @param regex expression to check without consuming it
+         * @return this builder
+         */
+        public Builder negativeLookBehind(final Builder regex) {
+            return add("(?<!").add(regex).add(")");
+        }
+
+        /**
          * Add a string to the expression that might appear once (or not)
          * Example:
          * The following matches all strings that contain http:// or https://
