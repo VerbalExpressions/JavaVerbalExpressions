@@ -245,7 +245,7 @@ public class VerbalExpression {
          * @return this builder
          */
         public Builder lineBreak() {
-            return this.add("(?:\\n|(?:\\r\\n)|(?:\\r\\r))");
+            return this.add("(?:\\n|(?:\\r\\n)|(?:\\r\\r)|\\r)");
         }
 
         /**

@@ -187,6 +187,7 @@ public class BasicFunctionalityUnitTest {
                 .then("def")
                 .build();
 
+        assertThat("single carriage return", testRegex, matchesTo("abc\rdef"));
         assertThat("abc then line break then def", testRegex, matchesTo("abc\r\rdef"));
     }
 
